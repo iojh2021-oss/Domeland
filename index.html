@@ -18,7 +18,7 @@ button,select{width:100%;border:1px solid #536c82;background:#263d55;color:#f5f8
 button:active{background:#386079}button.primary{background:#24586a;border-color:#5eafc2}
 label{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px;color:#dce7ef}input{accent-color:#64c5d8}
 .note{font-size:10px;line-height:1.9;color:var(--muted)}
-#tip,#info,#status{position:absolute;background:#0d1926e8;border:1px solid #536c82;border-radius:9px;padding:9px 11px;font-size:11px;line-height:1.8}
+#floorToggle{position:absolute;left:12px;bottom:12px;width:auto;z-index:5;background:#102234e8}#floorMap{display:none;position:absolute;left:10px;bottom:62px;width:min(290px,78vw);background:#101d2beF;border:1px solid #6a8498;border-radius:12px;padding:9px;z-index:5;box-shadow:0 8px 25px #0008}#floorMap.open{display:block}#floorMap .tabs{display:flex;gap:4px;margin-bottom:6px}#floorMap .tabs button{padding:7px 4px;margin:0;font-size:10px}#floorMap svg{width:100%;height:auto;display:block;background:#dce4e5;border-radius:7px}#floorMap svg text{font: bold 10px Arial;fill:#173044;pointer-events:none}#floorMap svg [data-go]{cursor:pointer}#floorMap svg [data-go] rect{fill:#8db7c2;stroke:#28485a;stroke-width:1.5}#floorMap svg [data-go]:active rect{fill:#f1c46d}#floorMap .floorLayer{display:none}#floorMap .floorLayer.active{display:block}@media(max-width:760px){#floorMap{width:min(250px,72vw);bottom:56px}#floorToggle{bottom:8px}}#tip,#info,#status{position:absolute;background:#0d1926e8;border:1px solid #536c82;border-radius:9px;padding:9px 11px;font-size:11px;line-height:1.8}
 #tip{top:10px;right:10px;max-width:min(420px,80%)}#info{display:none;left:10px;top:10px;max-width:250px}#status{bottom:10px;right:10px}
 #walkpad{display:none;position:absolute;bottom:60px;left:15px;z-index:4;direction:ltr;gap:5px}
 #walkpad button{width:48px;height:48px;border-radius:50%;font-size:18px;background:#102234d9}
@@ -36,7 +36,39 @@ label{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px;color:
 <main id="view">
 <div id="loading"><div><strong>در حال ساخت محیط سه‌بعدی…</strong><br><small>بارگذاری موتور گرافیکی و هندسه معماری</small></div></div>
 <div id="tip">برای چرخش، مدل را بکشید. در حالت قدم‌زدن از کلیدهای WASD یا کنترل لمسی استفاده کنید. نقاط آبی، محل‌های ورود به فضاهای داخلی هستند.</div>
-<div id="info"></div><div id="status">نمای هوایی · مدل معماری مفهومی مستند</div>
+<div id="info"></div>
+<button id="floorToggle">نقشه طبقات</button>
+<div id="floorMap">
+ <div class="tabs"><button data-floor="L1">L1 · ورودی</button><button data-floor="M">نیم‌طبقه</button><button data-floor="L2">L2 · سکو</button></div>
+ <svg viewBox="0 0 260 170" role="img" aria-label="نقشه شماتیک طبقه ایستگاه">
+  <g class="floorLayer active" data-layer="L1">
+   <rect x="12" y="12" width="236" height="146" rx="5" fill="#eef1eb" stroke="#30495c"/>
+   <text x="130" y="26" text-anchor="middle">L1 · PLAZA / CONCOURSE</text>
+   <g data-go="entry"><rect x="92" y="32" width="76" height="24" rx="3"/><text x="130" y="48" text-anchor="middle">ورودی اصلی</text></g>
+   <g data-go="ticketing"><rect x="22" y="68" width="62" height="27" rx="3"/><text x="53" y="85" text-anchor="middle">بلیط</text></g>
+   <g data-go="concourse"><rect x="91" y="66" width="78" height="30" rx="3"/><text x="130" y="84" text-anchor="middle">سالن مرکزی</text></g>
+   <g data-go="waiting"><rect x="177" y="68" width="60" height="27" rx="3"/><text x="207" y="85" text-anchor="middle">انتظار</text></g>
+   <g data-go="restroom"><rect x="22" y="108" width="62" height="24" rx="3"/><text x="53" y="124" text-anchor="middle">سرویس</text></g>
+   <g data-go="stairs"><rect x="177" y="108" width="60" height="24" rx="3"/><text x="207" y="124" text-anchor="middle">پله/آسانسور</text></g>
+  </g>
+  <g class="floorLayer" data-layer="M">
+   <rect x="12" y="12" width="236" height="146" rx="5" fill="#eef1eb" stroke="#30495c"/>
+   <text x="130" y="26" text-anchor="middle">MEZZANINE · CONNECTOR</text>
+   <g data-go="mezz"><rect x="32" y="42" width="196" height="30" rx="3"/><text x="130" y="61" text-anchor="middle">راهروی نیم‌طبقه</text></g>
+   <g data-go="stairs"><rect x="32" y="90" width="88" height="34" rx="3"/><text x="76" y="111" text-anchor="middle">پلکان</text></g>
+   <g data-go="bridge"><rect x="140" y="90" width="88" height="34" rx="3"/><text x="184" y="111" text-anchor="middle">پل عابر</text></g>
+  </g>
+  <g class="floorLayer" data-layer="L2">
+   <rect x="12" y="12" width="236" height="146" rx="5" fill="#eef1eb" stroke="#30495c"/>
+   <text x="130" y="26" text-anchor="middle">L2 · PLATFORM</text>
+   <g data-go="platform"><rect x="25" y="43" width="210" height="36" rx="3"/><text x="130" y="65" text-anchor="middle">سکوی قطار</text></g>
+   <g data-go="stairs"><rect x="35" y="96" width="82" height="30" rx="3"/><text x="76" y="115" text-anchor="middle">پله‌ها</text></g>
+   <g data-go="mezz"><rect x="143" y="96" width="82" height="30" rx="3"/><text x="184" y="115" text-anchor="middle">آسانسور</text></g>
+  </g>
+ </svg>
+ <div style="font-size:9px;color:#c5d5e0;margin-top:5px">نقشه شماتیک ناوبری؛ برای ورود به هر فضا روی بخش آن بزنید.</div>
+</div>
+<div id="status">نمای هوایی · مدل معماری مفهومی مستند</div>
 <div id="walkpad"><div style="display:grid;grid-template-columns:repeat(3,48px);gap:4px"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
 <div id="lookhint">برای نگاه‌کردن، روی تصویر بکشید</div>
 </main>
@@ -234,8 +266,11 @@ function setStatus(s){document.querySelector('#status').textContent=s}
 function goto(x,y,z,lookX=x,lookY=y,lookZ=z){camera.position.set(x,y,z);camera.lookAt(lookX,lookY,lookZ);orbit.target.set(lookX,lookY,lookZ);orbit.update()}
 function setMode(m){mode=m;orbit.enabled=m!=='walk';document.querySelector('#walkpad').style.display=m==='walk'?'block':'none';document.querySelector('#lookhint').style.display=m==='walk'?'block':'none';if(m==='walk'){camera.position.set(-10,1.7,18);yaw=Math.PI;pitch=0;camera.rotation.order='YXZ';camera.rotation.set(0,yaw,0);setStatus('قدم‌زدن اول‌شخص · WASD / کنترل لمسی')}else{setStatus(m==='street'?'نمای خیابان':m==='section'?'برش معماری':'نمای هوایی سه‌بعدی');if(m==='street')goto(145,24,10,0,7,-35);if(m==='section'){goto(100,75,105,0,8,-20);groups.interior.visible=true;}}}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-const destinations={plaza:[-10,1.7,18,0,3,-43],concourse:[-12,2, -40,0,3,-43],mezz:[-12,9.7,-40,2,10,-43],platform:[-18,15.8,-43,2,15,-43],amtrak:[-10,1.7,-3,-4,2,-4],train:[-9,1.7,125,0,1.7,125]};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMode('walk');const p=destinations[b.dataset.go];camera.position.set(p[0],p[1],p[2]);camera.lookAt(p[3],p[4],p[5]);yaw=Math.atan2(p[3]-p[0],p[5]-p[2]);pitch=0;camera.rotation.order='YXZ';camera.rotation.set(0,yaw,0);setStatus('مقصد داخلی: '+b.textContent)});
+const destinations={plaza:[-10,1.7,18,0,3,-43],entry:[-34,1.7,-43,-20,2,-43],concourse:[-12,2,-43,0,3,-43],ticketing:[-22,1.7,-50,-12,2,-50],waiting:[20,1.7,-43,10,2,-43],restroom:[25,1.7,-38,25,2,-42],stairs:[-29,1.7,-29,-29,5,-25],mezz:[-12,9.7,-40,2,10,-43],bridge:[2,9.9,-12,2,10,-24],platform:[-18,15.8,-43,2,15,-43],amtrak:[-10,1.7,-3,-4,2,-4],train:[-9,1.7,125,0,1.7,125]};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const p=destinations[b.dataset.go];if(!p)return;setMode('walk');camera.position.set(p[0],p[1],p[2]);camera.lookAt(p[3],p[4],p[5]);yaw=Math.atan2(p[3]-p[0],p[5]-p[2]);pitch=0;camera.rotation.order='YXZ';camera.rotation.set(0,yaw,0);document.querySelector('#floorMap').classList.remove('open');setStatus('مقصد داخلی: '+b.textContent)});
+document.querySelector('#floorToggle').onclick=()=>document.querySelector('#floorMap').classList.toggle('open');
+document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#floorMap .floorLayer').forEach(g=>g.classList.toggle('active',g.dataset.layer===b.dataset.floor));});
+
 document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const down=e=>{e.preventDefault();keys[k]=true};const up=()=>keys[k]=false;b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))});
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='walk'){lookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)}else{const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(v,camera);const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.name);if(hit){info.style.display='block';info.textContent=hit.object.userData.name+' — '+(hit.object.userData.detail||'');}else info.style.display='none'}});
