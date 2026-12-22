@@ -177,75 +177,92 @@ for(let x=30;x<=85;x+=18){box(groups.future,x,0,60,1,3,1,mats.steel,'سازه س
 roof(groups.future,57,60,58,5,3,mats.roof,.3);
 label('LINK STATION',2,27,-43);label('SOUNDER / AMTRAK',0,12,-21);label('BUS TRANSIT',5,13,76);label('PARKING',66,25,26);label('E 25TH STREET',0,4,-68);label('EAST G STREET',-120,5,0);
 
-// === ARCHITECTURAL INTERIOR PACKAGE: Tacoma Close-to-Sounder ===
-// Coordinates are aligned to the station footprint; floor heights follow the
-// published conceptual section (~45 ft total station height), not construction documents.
+// === TACOMA CLOSE-TO-SOUNDER STATION: DOCUMENTED THREE-LEVEL ARCHITECTURE ===
+// Based on Sound Transit DEIS Appendix F sheets E00-APP101/102/103 and E00-ASX101.
+// Published conceptual elevations: Plaza 13'-6", Mezzanine 80'-6", Platform 104'-0".
+// Drawing scale used for this model: 0.25 scene units per foot; dimensions are conceptual.
 const arch = new THREE.Group(); groups.interior.add(arch);
-const floorMat=mat('#b9b9b1',.82), wallMat=mat('#d7d9d5'), ceilingMat=mat('#e8e7df'), trimMat=mat('#4b5c66',.45,.35), glassMat=new THREE.MeshPhysicalMaterial({color:'#8cc8d8',roughness:.12,metalness:.18,transparent:true,opacity:.22,side:THREE.DoubleSide});
-function slab(x,y,z,w,d,thick,m,n){return box(arch,x,y,z,w,thick,d,m,n)}
-function partition(x,y,z,w,h,d,m=wallMat,n='دیوار داخلی'){return box(arch,x,y,z,w,h,d,m,n)}
-function steps(x,z,y0,y1,count,width,run,dir=1){for(let i=0;i<count;i++){const h=(y1-y0)/count,dep=run/count;box(arch,x,y0+(i+1)*h,z+dir*(i+.5)*dep,width,h,dep,mats.concrete2,'پله بتنی');}beam(arch,[x-width/2-.2,y0,z],[x-width/2-.2,y1,z+dir*run],.09,trimMat);beam(arch,[x+width/2+.2,y0,z],[x+width/2+.2,y1,z+dir*run],.09,trimMat);}
-function escal(x,z,y0,y1,run,dir=1){beam(arch,[x,y0,z],[x,y1,z+dir*run],.65,trimMat);for(let i=0;i<24;i++){const f=(i+.5)/24;box(arch,x,y0+(y1-y0)*f,z+dir*run*f,1.8,.12,.48,mats.steel,'پله متحرک پله‌برقی');}beam(arch,[x-1,y0+.9,z],[x-1,y1+.9,z+dir*run],.07,mats.steel);beam(arch,[x+1,y0+.9,z],[x+1,y1+.9,z+dir*run],.07,mats.steel);}
-function lift(x,z,y0,y1){box(arch,x,y0,z,3.2,y1-y0,3.1,glassMat,'چاه آسانسور شیشه‌ای');box(arch,x,y0+.12,z,2.4,.22,2.3,mats.steel,'کابین آسانسور');for(const y of [y0+.4,y1-.5])box(arch,x,y,z-1.62,1.2,.12,.08,mats.blue,'نشانگر آسانسور');}
-function bench(x,z,y=1.45){box(arch,x,y,z,3,.18,.65,mats.woodLight,'نیمکت انتظار');for(const dx of [-1,1])box(arch,x+dx,y-.45,z,.12,.9,.12,trimMat);}
-function signBoard(txt,x,y,z,w=5){box(arch,x,y,z,w,.8,.18,mats.sign,'تابلوی راهنمای مسیر');label(txt,x,y+1,z);}
-function room(x,z,w,d,title){partition(x-w/2,1.5,z,.25,3,d,wallMat,title);partition(x+w/2,1.5,z,.25,3,d,wallMat,title);partition(x,1.5,z-d/2,w,3,.25,wallMat,title);partition(x,1.5,z+d/2,w,3,.25,wallMat,title);}
-// Continuous polished public concourse with tactile guidance strips
-slab(2,1.18,-43,80,16,.22,floorMat,'کف سنگی سالن اصلی');
-for(let x=-35;x<=39;x+=2.5)box(arch,x,1.31,-43,.045,.025,15,mat('#a9a9a2'),'درز سنگ کف');
-for(let z=-49;z<=-37;z+=.8)box(arch,2,1.34,z,72,.025,.055,mats.yellow,'نوار راهنمای لمسی');
-// Tall glazed hall side walls, mullions and clerestory band
-for(const x of [-39,43]){box(arch,x,4.6,-43,.3,6.8,16,glassMat,'پوسته شیشه‌ای سالن');for(let z=-50;z<=-36;z+=2.3)box(arch,x,4.6,z,.16,7,.16,trimMat,'مولیون نمای شیشه‌ای');}
-for(const z of [-51,-35]){box(arch,2,4.7,z,80,6.8,.22,glassMat,'نمای شیشه‌ای طولی');for(let x=-37;x<=41;x+=4)box(arch,x,4.7,z,.12,7,.14,trimMat,'قاب شیشه‌ای');}
-// Entry vestibules at east and west ends with door frames
-for(const x of [-35,39]){box(arch,x,2.7,-43,5,4.8,.25,glassMat,'در ورودی خودکار');for(const dx of [-2.4,2.4])box(arch,x+dx,2.7,-43,.14,5,.25,trimMat,'قاب در ورودی');box(arch,x,5.25,-43,5,.3,.3,mats.white,'سردر ورودی');}
-// Main public functions: information, ticket vending, fare gates, retail/service rooms
-for(const x of [-24,-16,-8,0,8,16,24]){box(arch,x,2.1,-50,1.1,1.7,.65,mats.dark,'دستگاه فروش بلیت');box(arch,x,3,-50,1,.42,.12,mats.blue,'نمایشگر دستگاه بلیت');}
-for(let x=-27;x<=27;x+=4.5){box(arch,x,2,-36,.22,1.15,1.25,trimMat,'گیت کنترل بلیت');box(arch,x,2.62,-36,.12,.08,.6,mats.blue,'چراغ گیت');}
-partition(-32,2.7,-46,10,2.7,.18,wallMat,'پیشخوان اطلاعات');box(arch,-32,2.5,-46,9,.25,1.1,mats.woodLight,'پیشخوان اطلاعات و خدمات');signBoard('INFORMATION',-32,5,-46,7);
-room(32,-47,8,5,'اتاق خدمات و کارکنان');signBoard('STAFF',32,5,-47,4);
-room(-29,-40,7,5,'فضای خرده‌فروشی');box(arch,-29,2.2,-40,6,.35,1,mats.wood,'پیشخوان فروشگاه');signBoard('RETAIL',-29,5,-40,4);
-// Restrooms and accessible facilities grouped on the quieter west side
-room(25,-40,7,5,'سرویس بهداشتی');for(let x=22;x<=28;x+=2){partition(x,2.1,-40,1.3,1.8,1.3,mat('#b6c4c7'),'کابین سرویس');}
-signBoard('RESTROOMS',25,5,-40,6);
-// Waiting zone, seating, charging ledges, clocks and route signs
-for(let x=-20;x<=20;x+=10){bench(x,-44);box(arch,x,2.1,-48,2,.12,.4,mats.dark,'میز شارژ و تکیه‌گاه');}
-signBoard('PLATFORM  ·  LINK',0,6,-38,8);
-box(arch,36,6,-43,2.4,1.1,.2,mats.dark,'ساعت دیجیتال سالن');box(arch,36,6.05,-43,2,.55,.08,mats.blue,'نمایشگر زمان حرکت');
-// Mezzanine upper floor, balcony void, glass guardrails and bridge connection
-slab(2,8.48,-43,70,10,.35,mats.concrete2,'کف نیم‌طبقه');
-for(const x of [-32,-22,-12,-2,8,18,28,38]){box(arch,x,9.25,-48,.12,1.3,.12,trimMat,'نرده نیم‌طبقه');box(arch,x,9.25,-38,.12,1.3,.12,trimMat);}
-for(let x=-32;x<=38;x+=2){box(arch,x,9.8,-48,.08,.08,.08,mats.glass,'جان‌پناه شیشه‌ای');box(arch,x,9.8,-38,.08,.08,.08,mats.glass);}
-box(arch,2,9.35,-48,70,.12,.12,mats.glass,'نرده شیشه‌ای نیم‌طبقه');box(arch,2,9.35,-38,70,.12,.12,mats.glass,'نرده شیشه‌ای نیم‌طبقه');
-// Upper level circulation: paired public stairs, escalators and lifts at both ends
-steps(-29,-30,1.45,8.65,18,3.2,10,1);steps(32,-56,1.45,8.65,18,3.2,10,-1);
-escal(-19,-31,1.45,8.65,10,1);escal(21,-55,1.45,8.65,10,-1);
-lift(-35,-43,1.45,14.4);lift(39,-43,1.45,14.4);
-// Bridge to E 26th Street across Sounder/Amtrak tracks (conceptual connection)
-box(arch,2,8.8,-24,8,.35,34,mats.concrete2,'پل عابر پیاده به E 26th Street');
-for(let x=-2;x<=6;x+=2)box(arch,x,9.55,-24,.12,1.2,34,trimMat,'نرده پل عابر');
-for(let z=-39;z<=-9;z+=3)box(arch,2,9.02,z,7,.06,.12,mats.white,'درز کف پل');
-signBoard('PEDESTRIAN BRIDGE  →  E 26TH ST',2,12,-10,12);
-// Platform level with waiting areas, canopy soffit, edge safety strips and screen doors
-slab(2,14.02,-43,88,12,.42,mats.concrete,'کف سکوی مرکزی Link');
-box(arch,2,14.28,-48,86,.12,.35,mats.yellow,'نوار هشدار لبه سکو');
-for(let x=-40;x<=44;x+=6){bench(x,-39,14.35);box(arch,x,15.2,-49,2.4,.35,.15,mats.sign,'تابلوی شماره سکو');}
-for(let x=-40;x<=44;x+=8){box(arch,x,17,-43,.22,5,.22,trimMat,'ستون سایبان سکو');}
-box(arch,2,19.5,-43,94,.35,17,mats.roof,'زیرسقف سایبان سکو');
-for(let x=-42;x<=46;x+=4){box(arch,x,19.25,-43,2,.12,14,mats.white,'پنل نورپردازی سقف');}
-for(let x=-40;x<=44;x+=4){box(arch,x,14.8,-49,.14,1.2,.14,mats.steel,'نرده محافظ سکو');}
-signBoard('LINK PLATFORM  ·  EASTBOUND / WESTBOUND',2,17,-37,14);
-// Detailed stair landing, escalator landing and vertical circulation signs
-signBoard('UP  ↑  MEZZANINE',-19,10,-30,6);signBoard('DOWN  ↓  CONCOURSE',21,10,-55,7);
-signBoard('ELEVATOR  ·  ALL LEVELS',39,13,-43,8);
-// Service ceiling elements visible from first-person view
-for(let x=-32;x<=36;x+=8){box(arch,x,7.85,-43,2.2,.18,.5,mats.white,'چراغ خطی سقفی');box(arch,x,7.65,-40,1,.12,.12,mats.dark,'دوربین نظارتی سقفی');}
-for(let x=-30;x<=34;x+=12){cyl(arch,x,7.4,-46,.18,.18,.25,mats.white,12);}
-// Additional destination camera targets and indoor collision bounds
+const plazaY=1.5, mezzY=18.25, platformY=24.125, stationX=2, stationZ=-43;
+const stone=mat('#c5c6c1',.8), pale=mat('#e2e2dc'), warm=mat('#b8a78d'), glassA=new THREE.MeshPhysicalMaterial({color:'#8bc7d8',roughness:.16,metalness:.18,transparent:true,opacity:.27,side:THREE.DoubleSide}), frame=mat('#344752',.42,.5), accent=mat('#d6b25c'), railMat=mat('#52646e',.4,.65);
+function slab(x,y,z,w,d,h,m,n){return box(arch,x,y,z,w,h,d,m,n)}
+function wall(x,y,z,w,h,d,m=pale,n='پوسته معماری'){return box(arch,x,y,z,w,h,d,m,n)}
+function rail(x1,y1,z1,x2,y2,z2,r=.08,m=railMat){beam(arch,[x1,y1,z1],[x2,y2,z2],r,m)}
+function stairFlight(x,z,y0,y1,count,width,run,dir=1){for(let i=0;i<count;i++){const f=(i+1)/count;box(arch,x,y0+(y1-y0)*f,z+dir*run*(i+.5)/count,width,(y1-y0)/count,run/count,stone,'پله بتنی عمومی');}for(const dx of [-width/2-.16,width/2+.16])rail(x+dx,y0,z,x+dx,y1,z+dir*run,.075,frame);}
+function escalator(x,z,y0,y1,run,dir=1){rail(x,y0,z,x,y1,z+dir*run,.52,frame);for(let i=0;i<26;i++){const f=(i+.5)/26;box(arch,x,y0+(y1-y0)*f,z+dir*run*f,2.1,.13,.5,accent,'پله متحرک پله‌برقی');}for(const dx of [-1.12,1.12])rail(x+dx,y0+.95,z,x+dx,y1+.95,z+dir*run,.065,frame);}
+function lift(x,z,y0,y1){wall(x,(y0+y1)/2,z,3.2,y1-y0,3.2,glassA,'چاه آسانسور');wall(x,y0+.2,z,2.3,.25,2.3,frame,'کابین آسانسور');wall(x,y0+1.6,z-1.66,1.2,.12,.08,accent,'در آسانسور');}
+function emergencyStair(x,z,y0,y1,dir=1){stairFlight(x,z,y0,y1,28,2.4,11,dir);wall(x,y0+(y1-y0)/2,z+dir*5.5,3.1,y1-y0,2.2,mat('#aeb8bb'),'محفظه پلکان اضطراری');}
+function wayfinding(txt,x,y,z){box(arch,x,y,z,4.8,.85,.18,mat('#18394c'),'تابلوی راهنما');label(txt,x,y+1,z);}
+function column(x,z,y0=plazaY,y1=platformY){box(arch,x,(y0+y1)/2,z,.65,y1-y0,.65,frame,'ستون سازه‌ای ایستگاه');}
+function bench(x,z,y){box(arch,x,y,z,3,.18,.65,warm,'نیمکت انتظار');for(const dx of [-1,1])box(arch,x+dx,y-.4,z,.12,.8,.12,frame);}
+function bikeRack(x,z){for(let i=0;i<5;i++){const xx=x+i*1.1;rail(xx,plazaY+.2,z,xx,plazaY+1.15,z,.055,frame);rail(xx,plazaY+1.15,z,xx+.55,plazaY+1.15,z,.055,frame);}}
+const L=95,W=8.5;
+// Plaza level: open entry plaza, ticket/information points, bicycle storage and access cores.
+slab(stationX,plazaY,stationZ,L,20,.45,stone,'کف پلازای ورودی · تراز 13.5 ft');
+wall(stationX,plazaY+2.5,stationZ-10,L,5,.22,glassA,'نمای شیشه‌ای پلازای ورودی');
+for(let x=-44;x<=48;x+=8){wall(x,plazaY+2.7,stationZ-10,.16,5,.22,frame,'مولیون نمای ورودی');column(x,stationZ-8);}
+for(let x=-42;x<=46;x+=12){box(arch,x,plazaY+4.9,stationZ-10,3,.3,.3,pale,'سردر ورودی');}
+wayfinding('STATION ENTRY',-35,plazaY+6,stationZ-10);
+wayfinding('TICKETS / INFO',-22,plazaY+4,stationZ-2);
+for(const x of [-25,-18,-11,-4]){box(arch,x,plazaY+1.5,stationZ-3,1.2,1.8,.7,frame,'دستگاه بلیت');box(arch,x,plazaY+2.5,stationZ-3,.9,.4,.1,accent,'نمایشگر بلیت');}
+wall(arch,0,0,0,0,0,stone);
+// Bicycle parking zone and racks on plaza level.
+slab(31,plazaY,stationZ-1,15,7,.2,mat('#b6bdba'),'کف پارک دوچرخه');
+for(let i=0;i<3;i++)bikeRack(25,stationZ-4+i*2);
+wayfinding('BIKE PARKING',32,plazaY+4,stationZ-1);
+// Plaza vertical cores: paired public stair/escalator groups, elevators and emergency stairs.
+for(const x of [-39,43]){lift(x,stationZ-2,plazaY,platformY);emergencyStair(x-4,stationZ+5,plazaY,platformY,1);}
+stairFlight(-29,stationZ-8,plazaY,mezzY,42,3.2,12,1);
+stairFlight(33,stationZ+8,plazaY,mezzY,42,3.2,12,-1);
+escalator(-19,stationZ-8,plazaY,mezzY,12,1);
+escalator(23,stationZ+8,plazaY,mezzY,12,-1);
+// Mezzanine: long open concourse at 80'-6", with two circulation cores and columns.
+slab(stationX,mezzY,stationZ, L,12,.55,stone,'نیم‌طبقه عمومی · تراز 80.5 ft');
+for(let x=-43;x<=47;x+=9){column(x,stationZ-5,mezzY,platformY);column(x,stationZ+5,mezzY,platformY);}
+for(let z of [stationZ-6,stationZ+6]){rail(-45,mezzY+1.2,z,49,mezzY+1.2,z,.09,frame);for(let x=-45;x<=49;x+=2)rail(x,mezzY+1.2,z,x,mezzY+1.2,z,.035,frame);}
+for(let x=-34;x<=38;x+=12){bench(x,stationZ,mezzY+1.05);}
+for(let x=-30;x<=34;x+=16){box(arch,x,mezzY+4,stationZ-3,2.5,.18,.55,pale,'چراغ خطی سقفی');}
+wayfinding('MEZZANINE  ·  80.5 FT',stationX,mezzY+5,stationZ);
+wayfinding('TO PLATFORM  ↑',-19,mezzY+3,stationZ-7);
+wayfinding('TO SOUND / GARAGE',28,mezzY+3,stationZ+7);
+// Ticket/information kiosk and ancillary service zone shown in concept plans.
+box(arch,-30,mezzY+1.4,stationZ+3,6,1.1,2.2,warm,'پیشخوان اطلاعات');
+box(arch,-30,mezzY+2.5,stationZ+2,4,.65,.16,frame,'تابلوی اطلاعات');
+wall(39,mezzY+1.8,stationZ,7,3,5,mat('#9ca9a6'),'فضای خدماتی جانبی');
+// Four central escalator/stair connections from mezzanine to platform.
+stairFlight(-16,stationZ-8,mezzY,platformY,16,3,8,1);
+stairFlight(18,stationZ+8,mezzY,platformY,16,3,8,-1);
+escalator(-9,stationZ-8,mezzY,platformY,8,1);
+escalator(11,stationZ+8,mezzY,platformY,8,-1);
+// Elevator cores continue to platform.
+for(const x of [-39,43])lift(x,stationZ-2,mezzY,platformY);
+// Pedestrian bridges: north connection toward existing garage, south connection toward Sounder/Amtrak.
+slab(30,mezzY,stationZ-20,28,4,.5,stone,'پل عابر به پارکینگ موجود');
+for(const z of [stationZ-22,stationZ-18])rail(16,mezzY+1.2,z,44,mezzY+1.2,z,.09,frame);
+slab(31,mezzY,stationZ+18,36,4,.5,stone,'پل عابر به محدوده Sounder / Amtrak');
+for(const z of [stationZ+16,stationZ+20])rail(13,mezzY+1.2,z,49,mezzY+1.2,z,.09,frame);
+stairFlight(45,stationZ+20,plazaY,mezzY,42,2.5,12,1);
+lift(45,stationZ+18,plazaY,mezzY);
+wayfinding('PEDESTRIAN BRIDGE → SOUNDER',31,mezzY+4,stationZ+18);
+// Platform level: 380 ft long x 34 ft wide, with paired guideways and central vertical cores.
+slab(stationX,platformY,stationZ,L,8.5,.6,mat('#c7a982'),'سکوی قطار · تراز 104 ft');
+box(arch,stationX,platformY+.35,stationZ-4.1,L,.12,.25,accent,'نوار هشدار لمسی لبه سکو');
+box(arch,stationX,platformY+.35,stationZ+4.1,L,.12,.25,accent,'نوار هشدار لمسی لبه سکو');
+for(let x=-43;x<=47;x+=9){column(x,stationZ-5,platformY,platformY+6);column(x,stationZ+5,platformY,platformY+6);}
+for(let x=-43;x<=47;x+=10){bench(x,stationZ-2,platformY+.8);bench(x,stationZ+2,platformY+.8);}
+for(const x of [-39,43]){emergencyStair(x,stationZ-8,mezzY,platformY,-1);emergencyStair(x,stationZ+8,mezzY,platformY,1);}
+wayfinding('PLATFORM  ·  104 FT',stationX,platformY+7,stationZ);
+wayfinding('TACTILE WAITING AREA',stationX,platformY+3,stationZ-2);
+for(let x=-44;x<=48;x+=4){box(arch,x,platformY+6.2,stationZ,2,.16,8,pale,'پنل نورپردازی سقف سکو');}
+box(arch,stationX,platformY+7,stationZ,L,.35,10,mats.roof,'سایبان سکو');
+label('PLAZA LEVEL',-32,plazaY+8,stationZ-10);
+label('MEZZANINE',stationX,mezzY+7,stationZ);
+label('PLATFORM LEVEL',stationX,platformY+9,stationZ);
+// Hide superseded conceptual mezzanine/platform pieces from the earlier rough massing model.
+groups.future.traverse(o=>{const n=o.userData?.name||'';if(/نیم‌طبقه Mezzanine|سکوی مرتفع Tacoma Dome Link|کف سکوی مرکزی Link|پل عابر پیاده به E 26th Street/.test(n))o.visible=false;});
 // Detailed stylized train models and a separate walkable passenger-car interior
 const trains=[];
 function makeTrain(g,x,y,z,bodyColor,name){const root=new THREE.Group();root.position.set(x,y,z);g.add(root);root.userData={name,detail:'مدل نمایشی قطار؛ شکل و رنگ الهام‌گرفته از ناوگان منطقه‌ای، نه مدل سازنده/شماره سریال دقیق.'};for(let c=0;c<3;c++){const car=new THREE.Group();car.position.x=c*17;root.add(car);box(car,0,0,0,16,3.6,3.2,mat(bodyColor,.3,.25),name);box(car,0,1.85,0,15.6,.3,3.1,mats.white);for(let wx=-6;wx<=6;wx+=3){box(car,wx,1.05,-1.62,2.1,1.1,.12,mats.glassDark,'پنجره قطار');box(car,wx,1.05,1.62,2.1,1.1,.12,mats.glassDark,'پنجره قطار');}for(const dx of [-7,7]){box(car,dx,0,0,.18,2.7,3.22,mats.dark,'در قطار');}for(let dx=-6;dx<=6;dx+=12){for(const zz of [-1.4,1.4]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.3,16),mats.dark);wheel.rotation.z=Math.PI/2;wheel.position.set(dx,-1.55,zz);car.add(wheel)}}}return root}
-const sounder=makeTrain(groups.rail,-94,3,-21,'#344e68','قطار Sounder');const amtrak=makeTrain(groups.rail,-94,3,-30,'#f1f0e9','قطار Amtrak');const link=makeTrain(groups.rail,-95,16,-43,'#c87536','قطار آینده Link');
+const sounder=makeTrain(groups.rail,-94,3,-21,'#344e68','قطار Sounder');const amtrak=makeTrain(groups.rail,-94,3,-30,'#f1f0e9','قطار Amtrak');const link=makeTrain(groups.rail,-95,24.5,-43,'#c87536','قطار آینده Link');
 for(const t of [sounder,amtrak,link])trains.push(t);
 // Interior walk-through train carriage display room at ground for first-person visit
 const coach=new THREE.Group();groups.interior.add(coach);coach.position.set(0,0,125);
