@@ -154,10 +154,10 @@ function slab(x,y,z,w,d,thick,m,n){return box(arch,x,y,z,w,thick,d,m,n)}
 function partition(x,y,z,w,h,d,m=wallMat,n='دیوار داخلی'){return box(arch,x,y,z,w,h,d,m,n)}
 function steps(x,z,y0,y1,count,width,run,dir=1){for(let i=0;i<count;i++){const h=(y1-y0)/count,dep=run/count;box(arch,x,y0+(i+1)*h,z+dir*(i+.5)*dep,width,h,dep,mats.concrete2,'پله بتنی');}beam(arch,[x-width/2-.2,y0,z],[x-width/2-.2,y1,z+dir*run],.09,trimMat);beam(arch,[x+width/2+.2,y0,z],[x+width/2+.2,y1,z+dir*run],.09,trimMat);}
 function escal(x,z,y0,y1,run,dir=1){beam(arch,[x,y0,z],[x,y1,z+dir*run],.65,trimMat);for(let i=0;i<24;i++){const f=(i+.5)/24;box(arch,x,y0+(y1-y0)*f,z+dir*run*f,1.8,.12,.48,mats.steel,'پله متحرک پله‌برقی');}beam(arch,[x-1,y0+.9,z],[x-1,y1+.9,z+dir*run],.07,mats.steel);beam(arch,[x+1,y0+.9,z],[x+1,y1+.9,z+dir*run],.07,mats.steel);}
-function lift(x,z,y0,y1){box(arch,x,y0+(y1-y0)/2,z,3.2,y1-y0,3.1,glassMat,'چاه آسانسور شیشه‌ای');box(arch,x,y0+.12,z,2.4,.22,2.3,mats.steel,'کابین آسانسور');for(const y of [y0+.4,y1-.5])box(arch,x,y,z-1.62,1.2,.12,.08,mats.blue,'نشانگر آسانسور');}
+function lift(x,z,y0,y1){box(arch,x,y0,z,3.2,y1-y0,3.1,glassMat,'چاه آسانسور شیشه‌ای');box(arch,x,y0+.12,z,2.4,.22,2.3,mats.steel,'کابین آسانسور');for(const y of [y0+.4,y1-.5])box(arch,x,y,z-1.62,1.2,.12,.08,mats.blue,'نشانگر آسانسور');}
 function bench(x,z,y=1.45){box(arch,x,y,z,3,.18,.65,mats.woodLight,'نیمکت انتظار');for(const dx of [-1,1])box(arch,x+dx,y-.45,z,.12,.9,.12,trimMat);}
 function signBoard(txt,x,y,z,w=5){box(arch,x,y,z,w,.8,.18,mats.sign,'تابلوی راهنمای مسیر');label(txt,x,y+1,z);}
-function room(x,z,w,d,title){partition(x-w/2,1.5,z,w,3,d,.25,wallMat,title);partition(x+w/2,1.5,z,w,3,d,.25,wallMat,title);partition(x,1.5,z-d/2,w,3,.25,wallMat,title);partition(x,1.5,z+d/2,w,3,.25,wallMat,title);}
+function room(x,z,w,d,title){partition(x-w/2,1.5,z,.25,3,d,wallMat,title);partition(x+w/2,1.5,z,.25,3,d,wallMat,title);partition(x,1.5,z-d/2,w,3,.25,wallMat,title);partition(x,1.5,z+d/2,w,3,.25,wallMat,title);}
 // Continuous polished public concourse with tactile guidance strips
 slab(2,1.18,-43,80,16,.22,floorMat,'کف سنگی سالن اصلی');
 for(let x=-35;x<=39;x+=2.5)box(arch,x,1.31,-43,.045,.025,15,mat('#a9a9a2'),'درز سنگ کف');
