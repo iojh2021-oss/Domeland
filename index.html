@@ -1,80 +1,193 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tacoma Dome Station | 3D Model</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101923">
+<title>Tacoma Dome Station | Digital Twin</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101a27;color:#edf4fa;font:14px Tahoma,Arial;overflow:hidden}header{height:62px;padding:10px 16px;background:#172638;border-bottom:1px solid #34495f}h1{font-size:16px;margin:0 0 5px}header small{color:#a9bdcf;font-size:11px}#app{height:calc(100dvh - 62px);display:grid;grid-template-columns:1fr 280px}#view{position:relative;min-width:0}canvas{display:block}aside{background:#172638;padding:14px;border-right:1px solid #34495f;overflow:auto}h2{font-size:13px;margin:5px 0 12px}.group{border-bottom:1px solid #34495f;padding:10px 0}label{display:flex;gap:8px;align-items:center;font-size:12px;margin:10px 0}input{accent-color:#58bdd3}button,select{width:100%;margin:4px 0;padding:9px;border:1px solid #526b83;border-radius:8px;background:#263d55;color:#fff;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.note{font-size:10px;line-height:1.9;color:#a9bdcf}#tip,#info{position:absolute;background:#0d1926df;border:1px solid #455d73;border-radius:8px;padding:9px;font-size:11px;line-height:1.8}#tip{top:12px;right:12px;max-width:330px}#info{display:none;left:12px;top:12px;max-width:220px}#status{position:absolute;bottom:12px;right:12px;background:#0d1926df;border-radius:7px;padding:7px 10px;font-size:10px}@media(max-width:720px){body{overflow:auto}#app{height:auto;min-height:calc(100dvh - 58px);grid-template-columns:1fr;grid-template-rows:56dvh auto}#view{min-height:350px}aside{border:0;border-top:1px solid #34495f}header{height:58px}}
+:root{color-scheme:dark;--bg:#101923;--panel:#172638;--line:#40566c;--text:#eaf2f8;--muted:#a9bdcf;--accent:#69c5d6}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px Tahoma,Arial,sans-serif}
+header{height:58px;background:#172638;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:7px 14px;gap:12px}
+h1{font-size:15px;margin:0 0 4px}header small{font-size:10px;color:var(--muted)}
+#app{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr) 292px}
+#view{position:relative;min-width:0;min-height:0;background:#8798a5}canvas{display:block;width:100%;height:100%;touch-action:none}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto}
+h2{font-size:12px;margin:3px 0 10px}.group{border-bottom:1px solid #35495d;padding:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button,select{width:100%;border:1px solid #536c82;background:#263d55;color:#f5f8fb;border-radius:8px;padding:9px 7px;margin:3px 0;font:12px Tahoma;cursor:pointer}
+button:active{background:#386079}button.primary{background:#24586a;border-color:#5eafc2}
+label{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px;color:#dce7ef}input{accent-color:#64c5d8}
+.note{font-size:10px;line-height:1.9;color:var(--muted)}
+#tip,#info,#status{position:absolute;background:#0d1926e8;border:1px solid #536c82;border-radius:9px;padding:9px 11px;font-size:11px;line-height:1.8}
+#tip{top:10px;right:10px;max-width:min(420px,80%)}#info{display:none;left:10px;top:10px;max-width:250px}#status{bottom:10px;right:10px}
+#walkpad{display:none;position:absolute;bottom:60px;left:15px;z-index:4;direction:ltr;gap:5px}
+#walkpad button{width:48px;height:48px;border-radius:50%;font-size:18px;background:#102234d9}
+#lookhint{display:none;position:absolute;bottom:14px;left:14px;color:#fff;background:#102234bd;border-radius:8px;padding:7px;font-size:10px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#101923;color:#eaf2f8;z-index:10;text-align:center;padding:20px}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:minmax(330px,58dvh) minmax(0,1fr)}aside{border:0;border-top:1px solid var(--line);padding:8px 12px}#view{min-height:330px}header{height:54px}#app{height:calc(100dvh - 54px)}h1{font-size:13px}}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 </head>
 <body>
-<header><h1>ماکت سه‌بعدی تعاملی Tacoma Dome Station</h1><small>وضعیت موجود + طرح توسعه پیشنهادی · مدل مفهومی قابل گسترش</small></header>
-<div id="app"><main id="view"><div id="tip">مدل را با کشیدن بچرخانید؛ با اسکرول یا دو انگشت زوم کنید. روی سازه‌ها بزنید تا اطلاعاتشان نمایش داده شود.</div><div id="boot-error" style="display:none;position:absolute;inset:25% 5% auto;padding:16px;background:#301e25;color:#fff;border:1px solid #d77;border-radius:10px;z-index:5;line-height:1.9;text-align:center"></div><div id="info"></div><div id="status">نمای هوایی سه‌بعدی · ابعاد شماتیک</div></main>
+<header><div><h1>Tacoma Dome Station · دوقلوی دیجیتال سه‌بعدی</h1><small>طرح ترجیحی Close-to-Sounder · وضعیت موجود و توسعه آینده</small></div><div style="font-size:10px;color:#9eb4c7">نسخه تحقیقاتی 2.0</div></header>
+<div id="app">
+<main id="view">
+<div id="loading"><div><strong>در حال ساخت محیط سه‌بعدی…</strong><br><small>بارگذاری موتور گرافیکی و هندسه معماری</small></div></div>
+<div id="tip">برای چرخش، مدل را بکشید. در حالت قدم‌زدن از کلیدهای WASD یا کنترل لمسی استفاده کنید. نقاط آبی، محل‌های ورود به فضاهای داخلی هستند.</div>
+<div id="info"></div><div id="status">نمای هوایی · مدل معماری مفهومی مستند</div>
+<div id="walkpad"><div style="display:grid;grid-template-columns:repeat(3,48px);gap:4px"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
+<div id="lookhint">برای نگاه‌کردن، روی تصویر بکشید</div>
+</main>
 <aside>
-<div class="group"><h2>زاویه دید</h2><div class="grid"><button data-view="aerial">هوایی</button><button data-view="street">خیابان</button><button data-view="station">ایستگاه</button><button data-view="cut">برش معماری</button></div></div>
-<div class="group"><h2>لایه‌های مدل</h2>
-<label><input type="checkbox" id="existing" checked> وضعیت موجود</label><label><input type="checkbox" id="future" checked> توسعه پیشنهادی</label><label><input type="checkbox" id="tracks" checked> خطوط و سکوها</label><label><input type="checkbox" id="interior"> فضای داخلی / طبقات</label><label><input type="checkbox" id="below"> زیرسطحی شماتیک</label><label><input type="checkbox" id="labels" checked> برچسب‌ها</label><label><input type="checkbox" id="roads" checked> خیابان‌ها</label></div>
-<div class="group"><h2>نمایش تراز</h2><select id="floor"><option value="all">همه ترازها</option><option value="plaza">محوطه و ورودی</option><option value="concourse">سالن / کانکورس مفهومی</option><option value="mezz">نیم‌طبقه</option><option value="platform">سکوها</option><option value="below">زیرسطح زمین (شماتیک)</option></select></div>
-<div class="group"><h2>قطارهای نمایشی</h2><div class="grid"><button id="motion">توقف قطار</button><button id="speed">سرعت: عادی</button></div><p class="note">حرکت قطارها صرفاً نمایشی است و جدول زمانی واقعی نیست.</p></div>
-<div class="group"><h2>دوربین</h2><div class="grid"><button id="reset">بازنشانی</button><button id="top">از بالا</button><button id="north">نمای شمالی</button><button id="near">نمای نزدیک</button></div></div>
-<p class="note">محدودیت دقت: این مدل بر پایه تصاویر مفهومی ارائه‌شده ساخته شده است. ابعاد، جانمایی برخی ساختمان‌ها و فضای داخلی تا زمان دسترسی به نقشه‌های اجرایی یا As-built قطعی نیستند. تونل قطار در تصاویر مرجع تأیید نشده؛ لایه زیرسطحی فقط نمایش مفهومی معماری است.</p>
-</aside></div>
+<div class="group"><h2>حالت دوربین</h2><div class="grid"><button class="primary" data-mode="orbit">نمای هوایی</button><button data-mode="walk">قدم‌زدن اول‌شخص</button><button data-mode="street">نمای خیابان</button><button data-mode="section">برش معماری</button></div></div>
+<div class="group"><h2>مقصدهای داخلی</h2><div class="grid"><button data-go="plaza">ورودی و پلازا</button><button data-go="concourse">سالن کانکورس</button><button data-go="mezz">نیم‌طبقه</button><button data-go="platform">سکوی قطار</button><button data-go="amtrak">سالن Amtrak</button><button data-go="train">داخل واگن</button></div><p class="note">مقصدها برای مشاهده معماری ساخته شده‌اند؛ مسیرهای داخلی و جزئیات فاقد نقشه اجرایی به‌صورت بازسازی مفهومی نمایش داده می‌شوند.</p></div>
+<div class="group"><h2>لایه‌های صحنه</h2>
+<label><input id="existing" type="checkbox" checked> ساختمان‌ها و خطوط موجود</label>
+<label><input id="future" type="checkbox" checked> ایستگاه Link پیشنهادی</label>
+<label><input id="interior" type="checkbox" checked> معماری داخلی و مبلمان</label>
+<label><input id="rail" type="checkbox" checked> ریل‌ها، سکوها و قطارها</label>
+<label><input id="roads" type="checkbox" checked> خیابان و دسترسی شهری</label>
+<label><input id="labels" type="checkbox" checked> تابلوها و برچسب‌ها</label>
+<label><input id="landscape" type="checkbox" checked> درختان و فضای سبز</label></div>
+<div class="group"><h2>زمان و سناریو</h2><select id="scenario"><option value="both">نمایش موجود + آینده</option><option value="now">فقط وضعیت موجود</option><option value="future">فقط طرح آینده</option></select><div class="grid"><button id="trainMotion">توقف قطارها</button><button id="quality">کیفیت: متعادل</button></div></div>
+<div class="group"><h2>ابزار دوربین</h2><div class="grid"><button id="reset">بازنشانی دید</button><button id="top">نمای کاملاً بالا</button><button id="north">نمای شمالی</button><button id="near">نزدیک ایستگاه</button></div></div>
+<div class="group"><p class="note"><b>مبنای مستند:</b> Tacoma Close-to-Sounder، محدوده E 25th Street و East G Street. طرح آینده هنوز نهایی و اجرایی نیست. هندسه پیرامونی، جزئیات داخل سالن‌ها و قطارها در این نسخه بازسازی بصری‌اند و نقشه As-built محسوب نمی‌شوند. مسیر تونل زیرزمینی بدون سند ساخته نشده است.</p>
+<p class="note">منابع: Sound Transit TDLE Project، Preferred Alternative و Conceptual Engineering Drawings (Appendix F).</p></div>
+</aside>
+</div>
 <script type="module">
-async function boot(){
-try {
-let THREE, OrbitControls;
-try {
-  THREE = await import('https://esm.sh/three@0.160.0');
-  OrbitControls = (await import('https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls;
-} catch (firstError) {
-  const importMap = document.createElement('script');
-  importMap.type = 'importmap';
-  importMap.textContent = JSON.stringify({imports:{three:'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'}});
-  document.head.appendChild(importMap);
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-  OrbitControls = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls;
-}
-
-const host=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9aabb8);scene.fog=new THREE.Fog(0x9aabb8,220,520);
-const camera=new THREE.PerspectiveCamera(48,1,.1,1200);camera.position.set(145,125,155);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;
-scene.add(new THREE.HemisphereLight(0xffffff,0x596575,2));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(90,160,80);sun.castShadow=true;scene.add(sun);
-const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r}),m={land:M('#c9c8bd'),road:M('#525e68'),bld:M('#d9d7d0'),roof:M('#b5bdc2'),glass:new THREE.MeshStandardMaterial({color:'#69b8d0',metalness:.2,roughness:.22,transparent:true,opacity:.65}),future:M('#d98e3e'),rail:M('#303940'),platform:M('#b8bfc2'),green:M('#758b6b'),white:M('#f1f3f4'),dark:M('#34414b')};
-const L={existing:new THREE.Group(),future:new THREE.Group(),tracks:new THREE.Group(),interior:new THREE.Group(),below:new THREE.Group(),labels:new THREE.Group(),roads:new THREE.Group()};Object.values(L).forEach(g=>scene.add(g));
-function cube(g,x,y,z,w,h,d,mat,name,detail='ابعاد و موقعیت تقریبی؛ نیازمند تطبیق با نقشه اجرایی.'){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;o.userData={name,detail};g.add(o);return o}
-function beam(g,a,b,r,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),mat);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());g.add(o);return o}
-function road(x,z,w,d){cube(L.roads,x,-.15,z,w,.3,d,m.road,'خیابان / مسیر دسترسی')}
-cube(L.existing,0,-1,0,260,1,215,m.land,'بستر سایت');
-road(0,50,245,10);road(0,-46,245,9);road(-91,0,9,175);road(86,0,9,175);road(0,0,10,170);road(30,75,100,8);
-for(let x=-115;x<=115;x+=23)for(let z=-85;z<=85;z+=24){if(Math.abs(x)<53&&Math.abs(z)<57)continue;cube(L.existing,x,0,z,13,5+(Math.abs(x*3+z*7)%4)*3,12,m.bld,'ساختمان پیرامونی','حجم شهری تقریبی، نه برداشت دقیق ساختمانی.')}
-const dome=new THREE.Mesh(new THREE.CylinderGeometry(27,30,13,64),m.roof);dome.position.set(-73,7,-63);dome.userData={name:'Tacoma Dome',detail:'سالن سرپوشیده شاخص در مجاورت مجموعه حمل‌ونقل.'};L.existing.add(dome);const cap=new THREE.Mesh(new THREE.SphereGeometry(30,48,20,0,Math.PI*2,0,Math.PI/2),M('#e3e5e5'));cap.position.set(-73,13,-63);cap.scale.y=.48;cap.userData=dome.userData;L.existing.add(cap);
-cube(L.existing,-10,0,8,42,12,19,M('#aa9d82'),'Freighthouse Square');for(let x=-29;x<11;x+=5)cube(L.existing,x,12,8,1,.5,19,m.dark,'سقف Freighthouse Square');
-cube(L.existing,56,0,29,46,18,34,M('#929ba0'),'پارکینگ موجود');for(let y=4;y<18;y+=4)cube(L.existing,56,y,29,47,.45,35,m.dark,'طبقه پارکینگ');cube(L.existing,3,0,68,65,6,20,M('#c5c7c4'),'پایانه اتوبوس موجود');
-for(const z of [-17,-23]){beam(L.tracks,[-100,1,z],[105,1,z],.22,m.rail);cube(L.tracks,2,.1,z,205,.25,1.3,m.rail,'ریل Sounder / Amtrak')}
-cube(L.tracks,4,.2,-20,155,.9,8,m.platform,'سکوی ریلی موجود');cube(L.tracks,4,1.2,-20,150,.12,7,m.white,'سطح سکو');
-cube(L.future,20,13,-42,70,2,14,m.future,'سازه ایستگاه پیشنهادی Tacoma Dome Link');cube(L.future,20,16,-42,61,4,10,m.glass,'پوسته شیشه‌ای پیشنهادی');for(let x=-10;x<=50;x+=20)cube(L.future,x,0,-42,2,13,2,m.dark,'ستون راهنمای هوایی');cube(L.future,20,11,-42,55,1,11,M('#e5dfd3'),'سکوی پیشنهادی Link');
-for(const z of [-46,-38]){beam(L.future,[-110,14,z],[115,14,z],.22,m.rail);cube(L.future,0,13.7,z,220,.35,.55,m.rail,'ریل راهنمای هوایی Link')}for(let x=-105;x<110;x+=7)cube(L.future,x,13.3,-42,.5,.5,12,m.dark,'تیرک سازه راهنما');
-cube(L.interior,20,7,-42,42,1,9,M('#c2c8ca'),'نیم‌طبقه / Mezzanine مفهومی');cube(L.interior,20,2,-42,48,.5,10,M('#e2e4e3'),'کانکورس و سالن ورودی مفهومی');for(let x=0;x<43;x+=8)cube(L.interior,x,2.5,-42,.6,4,8,m.glass,'دیوار شیشه‌ای سالن');for(let i=0;i<9;i++)cube(L.interior,-4+i*1.3,1+i*.7,-29,1.3,.5,7,m.dark,'پله ارتباطی مفهومی');
-cube(L.below,0,-12,-42,210,.5,13,M('#555d65'),'فضای زیرسطحی نمایشی','مسیر واقعی تونل در منابع بررسی‌شده تأیید نشده است.');
-const trains=[];function train(g,x,y,z,color,n=4){const root=new THREE.Group();for(let i=0;i<n;i++){const car=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(8,2.5,2.7),M(color,.35));body.position.x=i*8;car.add(body);for(const wx of [i*8-2.5,i*8+2.5]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),m.dark);wheel.rotation.z=Math.PI/2;wheel.position.set(wx,-1.15,0);car.add(wheel)}root.add(car)}root.position.set(x,y,z);g.add(root);trains.push(root)}
-train(L.tracks,-85,2,-20,'#e7e9e9');train(L.future,-95,15,-42,'#e58b39');
-function label(t,x,y,z){const c=document.createElement('canvas');let ctx=c.getContext('2d');ctx.font='bold 32px Arial';const w=ctx.measureText(t).width+22;c.width=w;c.height=48;ctx=c.getContext('2d');ctx.font='bold 32px Arial';ctx.fillStyle='#13202c';ctx.fillText(t,10,35);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.scale.set(w/7,4.7,1);s.position.set(x,y,z);L.labels.add(s)}
-label('TACOMA DOME',-73,31,-63);label('FREIGHTHOUSE SQUARE',-10,23,8);label('SOUNDER / AMTRAK',22,13,-20);label('FUTURE LINK STATION',20,25,-42);label('BUS TRANSIT CENTER',3,13,68);label('EXISTING PARKING',56,23,29);
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),info=document.querySelector('#info');renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.name);if(hit){const d=hit.object.userData;info.style.display='block';info.textContent=d.name+' — '+d.detail}else info.style.display='none'});
-for(const id of ['existing','future','tracks','interior','below','labels','roads'])document.querySelector('#'+id).onchange=e=>L[id].visible=e.target.checked;
-document.querySelector('#floor').onchange=e=>{const v=e.target.value;L.interior.visible=['all','concourse','mezz'].includes(v);L.below.visible=v==='below'||document.querySelector('#below').checked;if(v==='plaza'||v==='platform')L.interior.visible=false;L.interior.children.forEach(o=>o.visible=v!=='mezz'||o.position.y>5)};
-let moving=true,speed=1;document.querySelector('#motion').onclick=e=>{moving=!moving;e.target.textContent=moving?'توقف قطار':'ادامه حرکت'};document.querySelector('#speed').onclick=e=>{speed=speed===1?2:speed===2?3:1;e.target.textContent='سرعت: '+(speed===1?'عادی':speed===2?'زیاد':'خیلی زیاد')};
-function view(v){const p={aerial:[145,125,155],street:[175,32,8],station:[65,32,-78],cut:[90,80,100]}[v];camera.position.set(...p);controls.target.set(v==='street'?-5:0,v==='street'?8:5,v==='street'?-20:0);document.querySelector('#status').textContent={aerial:'نمای هوایی سه‌بعدی',street:'نمای خیابان',station:'نمای ایستگاه',cut:'برش معماری'}[v];if(v==='cut')L.interior.visible=true}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));document.querySelector('#reset').onclick=()=>view('aerial');document.querySelector('#top').onclick=()=>{camera.position.set(0,220,1);controls.target.set(0,0,0)};document.querySelector('#north').onclick=()=>{camera.position.set(0,80,-190);controls.target.set(0,0,0)};document.querySelector('#near').onclick=()=>{camera.position.set(38,28,-65);controls.target.set(20,7,-35)};
-function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}window.addEventListener('resize',resize);
-function animate(){requestAnimationFrame(animate);if(moving)trains.forEach(t=>{t.position.x+=.18*speed;if(t.position.x>112)t.position.x=-112});controls.update();renderer.render(scene,camera)}animate();
-} catch (err) {
-  const box=document.querySelector('#boot-error');
-  box.style.display='block';
-  box.textContent='مدل سه‌بعدی اجرا نشد. احتمالاً مرورگر دسترسی WebGL یا دریافت کتابخانه سه‌بعدی از اینترنت را مسدود کرده است. صفحه را در Chrome به‌روز باز کنید و JavaScript و شتاب‌دهی سخت‌افزاری را فعال کنید. جزئیات خطا: '+(err?.message||String(err));
-  console.error('Tacoma 3D startup error:',err);
-}
-}
-boot();
-</script></body></html>
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#view'),loading=document.querySelector('#loading'),info=document.querySelector('#info');
+try{
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaab6);scene.fog=new THREE.Fog(0x9aaab6,260,700);
+const camera=new THREE.PerspectiveCamera(54,1,.1,1400);camera.position.set(145,125,155);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,7,0);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.49;orbit.minDistance=18;orbit.maxDistance=430;
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x59616a,1.8));
+const sun=new THREE.DirectionalLight(0xfff0d8,2.4);sun.position.set(-100,180,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-230;sun.shadow.camera.right=230;sun.shadow.camera.top=230;sun.shadow.camera.bottom=-230;scene.add(sun);
+const mat=(c,r=.78,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
+const mats={ground:mat('#c5c2b7'),asphalt:mat('#424b53'),concrete:mat('#c5c8c8'),concrete2:mat('#90999d'),steel:mat('#3b4851',.4,.65),glass:new THREE.MeshPhysicalMaterial({color:'#78bad0',roughness:.16,metalness:.25,transparent:true,opacity:.48,side:THREE.DoubleSide}),glassDark:mat('#315365',.22,.25),brick:mat('#9a7863'),wood:mat('#80634a'),woodLight:mat('#b38a5d'),roof:mat('#555f66',.55,.3),white:mat('#e6e5df'),yellow:mat('#d4ad52'),green:mat('#607d5c'),blue:mat('#2d8eaa'),orange:mat('#d8873d'),dark:mat('#1e2931'),seat:mat('#496c7b'),sign:mat('#183b50'),rail:mat('#66727a',.25,.85)};
+const groups={existing:new THREE.Group(),future:new THREE.Group(),interior:new THREE.Group(),rail:new THREE.Group(),roads:new THREE.Group(),labels:new THREE.Group(),landscape:new THREE.Group()};Object.values(groups).forEach(g=>scene.add(g));
+function box(g,x,y,z,w,h,d,m,name,desc){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;if(name)o.userData={name,detail:desc||'جزئیات حجمی بازسازی‌شده از تصاویر و نقشه‌های مفهومی.'};g.add(o);return o}
+function cyl(g,x,y,z,rt,rb,h,m,n=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y+h/2,z);o.castShadow=true;g.add(o);return o}
+function beam(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),10),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);return o}
+function roof(g,x,z,w,d,y,m,thick=1){return box(g,x,y,z,w,thick,d,m)}
+function label(t,x,y,z){const c=document.createElement('canvas');let ctx=c.getContext('2d');ctx.font='bold 34px Arial';const w=ctx.measureText(t).width+28;c.width=w;c.height=52;ctx=c.getContext('2d');ctx.font='bold 34px Arial';ctx.fillStyle='#102536';ctx.fillRect(0,0,w,52);ctx.fillStyle='#ffffff';ctx.fillText(t,12,37);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.scale.set(w/6,8.5,1);s.position.set(x,y,z);groups.labels.add(s)}
+function road(x,z,w,d){box(groups.roads,x,-.15,z,w,.3,d,mats.asphalt,'مسیر خیابانی','مسیر خیابانی در محدوده مدل؛ هندسه تقریبی.');}
+box(groups.existing,0,-1,0,290,1,240,mats.ground,'بستر شهری','سطح زمین مدل با مقیاس تقریبی.');
+road(0,66,280,12);road(0,-62,280,11);road(-120,0,10,205);road(115,0,10,205);road(0,0,8,210);road(52,26,120,8);road(-38,32,90,7);road(0,94,260,8);
+for(let x=-130;x<=130;x+=26)for(let z=-100;z<=100;z+=26){if(Math.abs(x)<60&&Math.abs(z)<65)continue;const h=10+((Math.abs(x*13+z*7)%7)*4);const b=box(groups.existing,x,0,z,17,h,16,mats.brick,'ساختمان پیرامونی','حجم ساده‌سازی‌شده برای زمینه شهری؛ نه مدل برداشت‌شده.');box(groups.existing,x,h,z,17,1,16,mats.roof);}
+function tree(x,z){cyl(groups.landscape,x,0,z,.22,.35,3.8,mats.wood,8);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.4,1),mats.green);crown.position.set(x,5,z);crown.castShadow=true;groups.landscape.add(crown)}
+for(let x=-125;x<=125;x+=16){tree(x,78);tree(x,-78)}for(let z=-60;z<=60;z+=22){tree(-100,z);tree(100,z)}
+// Tacoma Dome: circular arena with radial ribs and roof skin
+const dome=new THREE.Group();dome.position.set(-86,0,-76);groups.existing.add(dome);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(33,34,8,64),mats.concrete2);base.position.y=4;base.userData={name:'Tacoma Dome',detail:'حجم شاخص مجموعه؛ پوسته گنبدی و حلقه پیرامونی به‌صورت بازسازی بصری.'};dome.add(base);
+const shell=new THREE.Mesh(new THREE.SphereGeometry(35,64,28,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#d6d8d6',roughness:.55,side:THREE.DoubleSide}));shell.scale.y=.56;shell.position.y=8;dome.add(shell);
+for(let a=0;a<Math.PI*2;a+=Math.PI/18){const x=Math.cos(a)*34,z=Math.sin(a)*34;beam(dome,[0,8,0],[x,8,z],.18,mats.steel)}
+label('TACOMA DOME',-86,38,-76);
+// Freighthouse Square historic rail warehouse, timber framing and long gabled roof
+box(groups.existing,-24,0,8,64,10,22,mats.brick,'Freighthouse Square','ساختمان تاریخی انبار راه‌آهن؛ حجم و قاب‌بندی چوبی بازسازی شده است.');
+for(let x=-53;x<=5;x+=7){box(groups.existing,x,10,8,.35,5,22,mats.woodLight);beam(groups.existing,[x-3,10,-3],[x,16,8],.22,mats.wood);beam(groups.existing,[x+3,10,19],[x,16,8],.22,mats.wood)}
+for(let x=-53;x<=5;x+=4){box(groups.existing,x,2,-3,.22,6,.25,mats.woodLight);box(groups.existing,x,2,19,.22,6,.25,mats.woodLight)}
+roof(groups.existing,-24,8,68,26,15,mats.roof,.8);beam(groups.existing,[-58,15,8],[-24,22,8],.35,mats.wood);beam(groups.existing,[10,15,8],[-24,22,8],.35,mats.wood);
+for(let x=-49;x<=1;x+=8)box(groups.existing,x,2,-3,5,5,.25,mats.glass,'پنجره Freighthouse Square');
+label('FREIGHTHOUSE SQUARE',-24,28,8);
+// Existing Sounder / Amtrak tracks and station
+for(const z of [-18,-24,-30]){box(groups.rail,0,.4,z,230,.3,.45,mats.rail,'ریل Sounder / Amtrak','مسیر ریلی موجود؛ موقعیت شماتیک بر اساس نقشه محدوده.');for(let x=-112;x<=112;x+=3.2)box(groups.rail,x,.12,z,1.3,.22,2.4,mats.wood)}
+box(groups.rail,0,.15,-21,175,.55,10,mats.concrete2,'سکوی موجود Sounder / Amtrak');
+box(groups.existing,-4,0,-4,48,8,13,mats.concrete2,'ساختمان ایستگاه Amtrak','سالن ایستگاه موجود؛ جزئیات داخلی بر پایه تصاویر عمومی و بازسازی بصری.');
+roof(groups.existing,-4,-4,52,16,8,mats.roof,.6);
+for(let x=-25;x<=17;x+=7){box(groups.existing,x,1,-10,.25,6,.25,mats.woodLight);box(groups.existing,x,1,2,4,5,.22,mats.glass,'پنجره سالن Amtrak');}
+for(let x=-20;x<=12;x+=8){box(groups.interior,x,0,-3,1,6,1,mats.wood,'ستون چوبی سالن Amtrak');}
+// Interior Amtrak room
+box(groups.interior,-4,.1,-4,43,.2,12,mat('#b7b0a1'),'کف Terrazzo سالن Amtrak');
+for(let x=-23;x<=15;x+=9){box(groups.interior,x,.4,-8,6,.8,1.4,mats.seat,'نیمکت انتظار Amtrak');}
+for(let x=-23;x<=13;x+=12){box(groups.interior,x,.5,1,3,1,1.2,mats.dark,'پیشخوان خدمات');}
+label('AMTRAK',-4,17,-4);
+// Parking garage six levels, open sides and ramps
+box(groups.existing,66,0,26,48,1,42,mats.concrete,'پارکینگ موجود','پارکینگ طبقاتی؛ نمایش شش تراز به‌صورت شماتیک.');
+for(let floor=1;floor<=6;floor++){const y=floor*3.1;box(groups.existing,66,y,26,48,.38,42,mats.concrete2,'طبقه پارکینگ');for(let x=43;x<=89;x+=11){box(groups.existing,x,y,5,.6,3,.6,mats.concrete);box(groups.existing,x,y,47,.6,3,.6,mats.concrete)}box(groups.existing,66,y,5,48,.3,.5,mats.steel);box(groups.existing,66,y,47,48,.3,.5,mats.steel)}
+// Proposed Link elevated guideway and station between E G and E D / E 25th
+const st=groups.future;
+for(const z of [-48,-38]){beam(st,[-120,14,z],[118,14,z],.38,mats.steel);box(st,0,13.7,z,238,.5,.75,mats.rail,'ریل راهنمای Link','مسیر مرتفع پیشنهادی؛ محل دقیق بر اساس نقشه مفهومی.')}
+for(let x=-112;x<=112;x+=18){box(st,x,0,-43,1.8,14,1.8,mats.concrete2,'ستون راهنمای مرتفع');box(st,x,13.4,-43,5,.5,13,mats.steel)}
+// Station concourse and mezzanine volumes
+box(st,2,0,-43,94,1.1,24,mats.concrete,'پلازای ورودی ایستگاه','پلان مفهومی محدوده ورودی؛ جزئیات اجرایی نهایی نشده است.');
+box(st,2,1.1,-43,84,7.5,19,mats.glass,'پوسته سالن اصلی Link','حجم شیشه‌ای و سازه فلزی مفهومی.');
+for(let x=-39;x<=43;x+=8){box(st,x,1,-53,.65,9,.65,mats.steel,'ستون فولادی سالن');box(st,x,1,-33,.65,9,.65,mats.steel);beam(st,[x,9,-53],[x,12,-43],.2,mats.steel);beam(st,[x,9,-33],[x,12,-43],.2,mats.steel)}
+roof(st,2,-43,96,23,9,mats.roof,1.2);
+for(let x=-40;x<=42;x+=5){box(st,x,2,-53,3,5,.18,mats.glass,'نمای شیشه‌ای ایستگاه');box(st,x,2,-33,3,5,.18,mats.glass)}
+// Upper mezzanine, platform and canopy
+box(st,2,8.5,-43,72,1.2,15,mats.concrete2,'نیم‌طبقه Mezzanine','تراز نیم‌طبقه بر اساس مفهوم مهندسی؛ ارتفاع شماتیک.');
+for(let x=-30;x<=34;x+=12){box(st,x,9.7,-43,1,2,1,mats.steel,'ستون نیم‌طبقه')}
+box(st,2,14,-43,104,1.1,17,mats.concrete,'سکوی مرتفع Tacoma Dome Link','سکوی طرح آینده؛ ابعاد نمایشی و قابل اصلاح.');
+roof(st,2,-43,110,22,17,mats.roof,1);
+for(let x=-51;x<=55;x+=10){box(st,x,15,-53,.3,2,.3,mats.steel);box(st,x,15,-33,.3,2,.3,mats.steel)}
+for(let x=-50;x<=54;x+=5){box(st,x,15.2,-43,.18,.2,19,mats.steel)}
+// Stairs, escalators, lifts: visual geometry linking levels
+function stair(g,x,z,y0,y1,steps,width,depth,material){for(let i=0;i<steps;i++){const y=y0+(y1-y0)*(i+1)/steps;const zz=z+(depth/steps)*i;box(g,x,y,zz,width,(y1-y0)/steps,depth/steps,material,'راه‌پله');}}
+stair(st,-38,-30,1,8,16,5,12,mats.concrete2);stair(st,38,-56,1,8,16,5,12,mats.concrete2);
+function escalator(x,z,y0,y1){beam(st,[x,y0,z],[x,y1,z-8],.42,mats.steel);for(let i=0;i<18;i++)box(st,x,y0+(y1-y0)*i/18,z-8*i/18,2,.13,.45,mats.yellow,'پله‌برقی');}
+escalator(-20,-28,1,8);escalator(22,-58,1,8);
+for(const x of [-30,30]){box(st,x,1,-43,3,8,3,mats.glass,'آسانسور');box(st,x,9,-43,3,8,3,mats.glass,'آسانسور')}
+for(let x=-42;x<=46;x+=12){box(groups.interior,x,2,-42,5,.6,1.3,mats.seat,'نیمکت سالن Link');}
+for(let x=-40;x<=42;x+=16){box(groups.interior,x,2,-55,4,2,.7,mats.sign,'تابلوی راهنمای ایستگاه');}
+// ticket kiosks, gates, vending machines
+for(let x=-25;x<=25;x+=10){box(groups.interior,x,1,-31,1.4,2,1,mats.dark,'دستگاه بلیت');box(groups.interior,x,2.4,-31,1.2,.3,.08,mats.blue)}
+for(let x=-35;x<=35;x+=5){box(groups.interior,x,1,-35,.22,1.8,1.2,mats.steel,'گیت عبور مفهومی')}
+// Bus transit center, relocated bays and pickup/drop-off
+box(groups.existing,4,0,76,80,.5,18,mats.concrete2,'پایانه اتوبوس موجود');
+for(let i=0;i<5;i++){const z=65+i*5;box(groups.future,55,0,z,56,.3,3,mats.yellow,'خط توقف اتوبوس پیشنهادی');}
+for(let x=30;x<=85;x+=18){box(groups.future,x,0,60,1,3,1,mats.steel,'سازه سایبان ایستگاه اتوبوس');}
+roof(groups.future,57,60,58,5,3,mats.roof,.3);
+label('LINK STATION',2,27,-43);label('SOUNDER / AMTRAK',0,12,-21);label('BUS TRANSIT',5,13,76);label('PARKING',66,25,26);label('E 25TH STREET',0,4,-68);label('EAST G STREET',-120,5,0);
+// Detailed stylized train models and a separate walkable passenger-car interior
+const trains=[];
+function makeTrain(g,x,y,z,bodyColor,name){const root=new THREE.Group();root.position.set(x,y,z);g.add(root);root.userData={name,detail:'مدل نمایشی قطار؛ شکل و رنگ الهام‌گرفته از ناوگان منطقه‌ای، نه مدل سازنده/شماره سریال دقیق.'};for(let c=0;c<3;c++){const car=new THREE.Group();car.position.x=c*17;root.add(car);box(car,0,0,0,16,3.6,3.2,mat(bodyColor,.3,.25),name);box(car,0,1.85,0,15.6,.3,3.1,mats.white);for(let wx=-6;wx<=6;wx+=3){box(car,wx,1.05,-1.62,2.1,1.1,.12,mats.glassDark,'پنجره قطار');box(car,wx,1.05,1.62,2.1,1.1,.12,mats.glassDark,'پنجره قطار');}for(const dx of [-7,7]){box(car,dx,0,0,.18,2.7,3.22,mats.dark,'در قطار');}for(let dx=-6;dx<=6;dx+=12){for(const zz of [-1.4,1.4]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.3,16),mats.dark);wheel.rotation.z=Math.PI/2;wheel.position.set(dx,-1.55,zz);car.add(wheel)}}}return root}
+const sounder=makeTrain(groups.rail,-94,3,-21,'#344e68','قطار Sounder');const amtrak=makeTrain(groups.rail,-94,3,-30,'#f1f0e9','قطار Amtrak');const link=makeTrain(groups.rail,-95,16,-43,'#c87536','قطار آینده Link');
+for(const t of [sounder,amtrak,link])trains.push(t);
+// Interior walk-through train carriage display room at ground for first-person visit
+const coach=new THREE.Group();groups.interior.add(coach);coach.position.set(0,0,125);
+box(coach,0,0,0,27,.35,5.5,mats.dark,'کف داخل واگن');box(coach,0,3.1,0,27,.35,5.5,mats.white,'سقف داخل واگن');box(coach,-13.3,1.5,0,.3,3,5.5,mats.dark);box(coach,13.3,1.5,0,.3,3,5.5,mats.dark);
+for(const z of [-2.7,2.7])box(coach,0,1.5,z,27,3,.25,mats.glassDark,'پنجره داخل واگن');
+for(let x=-10;x<=10;x+=5){for(const z of [-1.65,1.65]){box(coach,x,.9,z,3.3,1.4,1.25,mats.seat,'صندلی مسافر');box(coach,x,1.6,z,3.3,.25,1.25,mats.seat)}box(coach,x,1.4,0,.12,2.2,.12,mats.steel,'میله دستگیره')}
+for(let x=-12;x<=12;x+=6){box(coach,x,2.9,0,1.2,.12,.8,mats.white,'چراغ سقفی')}
+box(coach,0,1.3,-2.5,2.5,2.7,.2,mats.glass,'در داخلی واگن');
+label('TRAIN INTERIOR',0,6,125);
+// Street furniture and crossing details
+for(let x=-85;x<=85;x+=14){box(groups.roads,x,.1,-68,5,.15,.35,mats.white,'خط عابر پیاده');}
+for(let x=-65;x<=65;x+=18){cyl(groups.roads,x,0,60,.13,.13,4,mats.dark,10);box(groups.roads,x,3.4,60,.6,.35,.3,mats.yellow,'چراغ خیابان');}
+function setVis(){for(const id of ['existing','future','interior','rail','roads','labels','landscape'])groups[id].visible=document.getElementById(id).checked}
+['existing','future','interior','rail','roads','labels','landscape'].forEach(id=>document.getElementById(id).addEventListener('change',setVis));
+document.querySelector('#scenario').onchange=e=>{const v=e.target.value;groups.existing.visible=v!=='future';groups.future.visible=v!=='now';groups.interior.visible=document.querySelector('#interior').checked&&v!=='now';groups.rail.visible=document.querySelector('#rail').checked;};
+let mode='orbit',moving=true,quality=1,keys={},yaw=0,pitch=0,lookPointer=null;
+function setStatus(s){document.querySelector('#status').textContent=s}
+function goto(x,y,z,lookX=x,lookY=y,lookZ=z){camera.position.set(x,y,z);camera.lookAt(lookX,lookY,lookZ);orbit.target.set(lookX,lookY,lookZ);orbit.update()}
+function setMode(m){mode=m;orbit.enabled=m!=='walk';document.querySelector('#walkpad').style.display=m==='walk'?'block':'none';document.querySelector('#lookhint').style.display=m==='walk'?'block':'none';if(m==='walk'){camera.position.set(-10,1.7,18);yaw=Math.PI;pitch=0;camera.rotation.order='YXZ';camera.rotation.set(0,yaw,0);setStatus('قدم‌زدن اول‌شخص · WASD / کنترل لمسی')}else{setStatus(m==='street'?'نمای خیابان':m==='section'?'برش معماری':'نمای هوایی سه‌بعدی');if(m==='street')goto(145,24,10,0,7,-35);if(m==='section'){goto(100,75,105,0,8,-20);groups.interior.visible=true;}}}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+const destinations={plaza:[-10,1.7,18,0,3,-43],concourse:[-12,2, -40,0,3,-43],mezz:[-12,9.7,-40,2,10,-43],platform:[-18,15.8,-43,2,15,-43],amtrak:[-10,1.7,-3,-4,2,-4],train:[-9,1.7,125,0,1.7,125]};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setMode('walk');const p=destinations[b.dataset.go];camera.position.set(p[0],p[1],p[2]);camera.lookAt(p[3],p[4],p[5]);yaw=Math.atan2(p[3]-p[0],p[5]-p[2]);pitch=0;camera.rotation.order='YXZ';camera.rotation.set(0,yaw,0);setStatus('مقصد داخلی: '+b.textContent)});
+document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const down=e=>{e.preventDefault();keys[k]=true};const up=()=>keys[k]=false;b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))});
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='walk'){lookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)}else{const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(v,camera);const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.name);if(hit){info.style.display='block';info.textContent=hit.object.userData.name+' — '+(hit.object.userData.detail||'');}else info.style.display='none'}});
+renderer.domElement.addEventListener('pointermove',e=>{if(mode==='walk'&&lookPointer&&lookPointer.id===e.pointerId){const dx=e.clientX-lookPointer.x,dy=e.clientY-lookPointer.y;lookPointer.x=e.clientX;lookPointer.y=e.clientY;yaw-=dx*.006;pitch=Math.max(-1.25,Math.min(1.25,pitch-dy*.006));camera.rotation.set(pitch,yaw,0)}});
+renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
+document.querySelector('#trainMotion').onclick=e=>{moving=!moving;e.target.textContent=moving?'توقف قطارها':'حرکت قطارها'};
+document.querySelector('#quality').onclick=e=>{quality=quality===1?2:quality===2?0:1;renderer.setPixelRatio(Math.min(devicePixelRatio,quality===2?2:quality===1?1.5:1));renderer.shadowMap.enabled=quality!==0;e.target.textContent='کیفیت: '+(quality===2?'بالا':quality===1?'متعادل':'سبک')};
+document.querySelector('#reset').onclick=()=>{setMode('orbit');camera.position.set(145,125,155);orbit.target.set(0,7,0);orbit.update()};
+document.querySelector('#top').onclick=()=>{setMode('orbit');goto(0,245,0,0,0,0)};
+document.querySelector('#north').onclick=()=>{setMode('orbit');goto(0,90,-210,0,5,0)};
+document.querySelector('#near').onclick=()=>{setMode('orbit');goto(65,32,-85,0,8,-35)};
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;
+if(mode==='walk'){const f=(keys.w||keys.ArrowUp||keys.forward?1:0)-(keys.s||keys.ArrowDown||keys.back?1:0),side=(keys.d||keys.ArrowRight||keys.right?1:0)-(keys.a||keys.ArrowLeft||keys.left?1:0);if(f||side){const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(dir,f*dt*9);camera.position.addScaledVector(right,side*dt*9);camera.position.y=Math.max(1.65,camera.position.y);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-140,140);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-110,145);}}
+if(moving){for(let i=0;i<trains.length;i++){trains[i].position.x+=dt*(i===2?5:3.3);if(trains[i].position.x>120)trains[i].position.x=-125;}}
+if(mode!=='walk')orbit.update();renderer.render(scene,camera)}
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+window.addEventListener('resize',resize);loading.style.display='none';requestAnimationFrame(animate);
+}catch(err){loading.innerHTML='<div style="max-width:460px;line-height:2"><b>اجرای محیط سه‌بعدی ناموفق بود</b><br>'+String(err?.message||err)+'<br><small>اتصال اینترنت، JavaScript و پشتیبانی WebGL مرورگر را بررسی کنید.</small></div>';console.error(err)}
+</script>
+</body></html>
