@@ -9,7 +9,7 @@
 </head>
 <body>
 <header><h1>ماکت سه‌بعدی تعاملی Tacoma Dome Station</h1><small>وضعیت موجود + طرح توسعه پیشنهادی · مدل مفهومی قابل گسترش</small></header>
-<div id="app"><main id="view"><div id="tip">مدل را با کشیدن بچرخانید؛ با اسکرول یا دو انگشت زوم کنید. روی سازه‌ها بزنید تا اطلاعاتشان نمایش داده شود.</div><div id="info"></div><div id="status">نمای هوایی سه‌بعدی · ابعاد شماتیک</div></main>
+<div id="app"><main id="view"><div id="tip">مدل را با کشیدن بچرخانید؛ با اسکرول یا دو انگشت زوم کنید. روی سازه‌ها بزنید تا اطلاعاتشان نمایش داده شود.</div><div id="boot-error" style="display:none;position:absolute;inset:25% 5% auto;padding:16px;background:#301e25;color:#fff;border:1px solid #d77;border-radius:10px;z-index:5;line-height:1.9;text-align:center"></div><div id="info"></div><div id="status">نمای هوایی سه‌بعدی · ابعاد شماتیک</div></main>
 <aside>
 <div class="group"><h2>زاویه دید</h2><div class="grid"><button data-view="aerial">هوایی</button><button data-view="street">خیابان</button><button data-view="station">ایستگاه</button><button data-view="cut">برش معماری</button></div></div>
 <div class="group"><h2>لایه‌های مدل</h2>
@@ -20,8 +20,17 @@
 <p class="note">محدودیت دقت: این مدل بر پایه تصاویر مفهومی ارائه‌شده ساخته شده است. ابعاد، جانمایی برخی ساختمان‌ها و فضای داخلی تا زمان دسترسی به نقشه‌های اجرایی یا As-built قطعی نیستند. تونل قطار در تصاویر مرجع تأیید نشده؛ لایه زیرسطحی فقط نمایش مفهومی معماری است.</p>
 </aside></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+async function boot(){
+try {
+let THREE, OrbitControls;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  OrbitControls = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls;
+} catch (firstError) {
+  THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  OrbitControls = (await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls;
+}
+
 const host=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9aabb8);scene.fog=new THREE.Fog(0x9aabb8,220,520);
 const camera=new THREE.PerspectiveCamera(48,1,.1,1200);camera.position.set(145,125,155);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
@@ -56,4 +65,12 @@ function view(v){const p={aerial:[145,125,155],street:[175,32,8],station:[65,32,
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));document.querySelector('#reset').onclick=()=>view('aerial');document.querySelector('#top').onclick=()=>{camera.position.set(0,220,1);controls.target.set(0,0,0)};document.querySelector('#north').onclick=()=>{camera.position.set(0,80,-190);controls.target.set(0,0,0)};document.querySelector('#near').onclick=()=>{camera.position.set(38,28,-65);controls.target.set(20,7,-35)};
 function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}window.addEventListener('resize',resize);
 function animate(){requestAnimationFrame(animate);if(moving)trains.forEach(t=>{t.position.x+=.18*speed;if(t.position.x>112)t.position.x=-112});controls.update();renderer.render(scene,camera)}animate();
+} catch (err) {
+  const box=document.querySelector('#boot-error');
+  box.style.display='block';
+  box.textContent='مدل سه‌بعدی اجرا نشد. احتمالاً مرورگر دسترسی WebGL یا دریافت کتابخانه سه‌بعدی از اینترنت را مسدود کرده است. صفحه را در Chrome به‌روز باز کنید و JavaScript و شتاب‌دهی سخت‌افزاری را فعال کنید. جزئیات خطا: '+(err?.message||String(err));
+  console.error('Tacoma 3D startup error:',err);
+}
+}
+boot();
 </script></body></html>
